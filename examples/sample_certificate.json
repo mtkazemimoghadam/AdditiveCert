@@ -1,0 +1,88 @@
+{
+  "A": [
+    0,
+    1,
+    2,
+    3,
+    8,
+    9
+  ],
+  "B": [
+    0,
+    1,
+    2,
+    3,
+    8,
+    9
+  ],
+  "affine_span_A": {
+    "basis": [
+      8,
+      2,
+      1
+    ],
+    "dimension": 3,
+    "representative": 0
+  },
+  "cover": {
+    "basis": [
+      2,
+      1
+    ],
+    "coset_count": 2,
+    "cover_size": 8,
+    "optimality": "exhaustive",
+    "rank": 2,
+    "representatives": [
+      0,
+      8
+    ],
+    "subspaces_examined": 35
+  },
+  "dimension": 4,
+  "schema": "additivecert/v1",
+  "statistics": {
+    "a_size": 6,
+    "b_size": 6,
+    "collision_probability": "7/54",
+    "energy": 168,
+    "histogram": [
+      [
+        0,
+        6
+      ],
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        8,
+        4
+      ],
+      [
+        9,
+        4
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        11,
+        4
+      ]
+    ],
+    "pair_count": 36,
+    "sumset_over_a": "4/3",
+    "sumset_over_b": "4/3",
+    "sumset_size": 8
+  }
+}
