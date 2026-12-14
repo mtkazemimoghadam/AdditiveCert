@@ -1,15 +1,25 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "additivecert"
 version = "0.1.0"
-description = "Exact finite additive combinatorics and reproducible computational certificates"
+description = "Exact additive combinatorics and reproducible computational records over binary vector spaces"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.urls]
+Repository = "https://github.com/mtkazemimoghadam/AdditiveCert"
+Issues = "https://github.com/mtkazemimoghadam/AdditiveCert/issues"
+Documentation = "https://github.com/mtkazemimoghadam/AdditiveCert/tree/main/docs"
 
 [project.scripts]
 additivecert = "additivecert.__main__:main"
