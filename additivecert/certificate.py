@@ -1,34 +1,76 @@
-"""Portable v1 JSON records; verification recomputes, not a formal proof."""
-from .core import points, statistics, quotient_cover, optimal_cover, affine_span
+"""Portable v1 JSON records checked by recomputation."""
 
-SCHEMA='additivecert/v1'
+from .core import (
+    ComputationLimitError,
+    affine_span,
+    optimal_cover,
+    points,
+    quotient_cover,
+    statistics,
+)
+
+SCHEMA = "additivecert/v1"
 
 
-def make_certificate(n,A,B=None,generators=None,rank=None,method='auto'):
+def make_certificate(n, A, B=None, generators=None, rank=None, method="auto"):
+    """Create a canonical record, optionally with a fixed or optimal cover of A."""
     if generators is not None and rank is not None:
-        raise ValueError('choose generators or rank, not both')
-    a=points(n,A); b=a if B is None else points(n,B)
-    result={'schema':SCHEMA,'dimension':n,'A':list(a),'B':list(b),
-            'statistics':statistics(n,a,b,method),'affine_span_A':affine_span(n,a)}
-    if generators is not None: result['cover']=quotient_cover(n,a,generators)
-    if rank is not None: result['cover']=optimal_cover(n,a,rank)
+        raise ValueError("choose generators or rank, not both")
+    a = points(n, A)
+    b = a if B is None else points(n, B)
+    result = {
+        "schema": SCHEMA,
+        "dimension": n,
+        "A": list(a),
+        "B": list(b),
+        "statistics": statistics(n, a, b, method),
+        "affine_span_A": affine_span(n, a),
+    }
+    if generators is not None:
+        result["cover"] = quotient_cover(n, a, generators)
+    if rank is not None:
+        result["cover"] = optimal_cover(n, a, rank)
     return result
 
 
-def verify_certificate(record,method='auto'):
-    """Return False for invalid/tampered records; bounded by core limits."""
-    try:
-        if not isinstance(record,dict) or record.get('schema')!=SCHEMA: return False
-        n,a,b=record['dimension'],record['A'],record['B']
-        cover=record.get('cover')
-        kwargs={}
-        if cover is not None:
-            if not isinstance(cover,dict): return False
-            if cover.get('optimality')=='exhaustive': kwargs['rank']=cover['rank']
-            else: kwargs['generators']=cover['basis']
-        expected=make_certificate(n,a,b,method=method,**kwargs)
-        # Strict JSON comparison avoids Python's True == 1 and 1.0 == 1.
-        import json
-        return json.dumps(expected,sort_keys=True,allow_nan=False)==json.dumps(record,sort_keys=True,allow_nan=False)
-    except (KeyError,ValueError,TypeError,OverflowError,ArithmeticError):
+def _matches(expected, actual):
+    # Python equates 1, 1.0 and True. JSON serialization also coerces tuples
+    # to arrays. Walk only the expected schema, even for deeply nested input.
+    if type(actual) is not type(expected):
         return False
+    if isinstance(expected, dict):
+        return expected.keys() == actual.keys() and all(
+            _matches(value, actual[key]) for key, value in expected.items()
+        )
+    if isinstance(expected, list):
+        return len(expected) == len(actual) and all(
+            _matches(x, y) for x, y in zip(expected, actual)
+        )
+    return expected == actual
+
+
+def verify_certificate(record, method="auto"):
+    """Check a decoded JSON record. Raise ComputationLimitError if unable to check."""
+    if method not in ("auto", "sparse", "walsh"):
+        raise ValueError("unknown method")
+    if type(record) is not dict or record.get("schema") != SCHEMA:
+        return False
+    try:
+        n, a, b = record["dimension"], record["A"], record["B"]
+        if type(a) is not list or type(b) is not list:
+            return False
+        kwargs = {}
+        if "cover" in record:
+            cover = record["cover"]
+            if type(cover) is not dict or type(cover.get("basis")) is not list:
+                return False
+            if cover.get("optimality") == "exhaustive":
+                kwargs["rank"] = cover["rank"]
+            else:
+                kwargs["generators"] = cover["basis"]
+        expected = make_certificate(n, a, b, method=method, **kwargs)
+    except ComputationLimitError:
+        raise
+    except (KeyError, ValueError, TypeError):
+        return False
+    return _matches(expected, record)
