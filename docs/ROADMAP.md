@@ -1,5 +1,6 @@
 # Roadmap
 
-Current: initial binary-group toolkit, exact arithmetic, deterministic records, and local tests.
-
-Potential work (not implemented): larger small-subspace search via branch-and-bound, sparse support-aware transforms, optional SageMath interoperability, additional finite abelian groups, formal certificate format and Lean checker, and performance profiling against established tools. Prioritize reproducible external use cases before expanding scope.
+Possible directions include faster fixed-rank search, support-aware
+transforms, SageMath interoperability, other finite abelian groups and an
+independent formal checker. These are ideas for future work. The current
+scope and limits are described in the [README](../README.md).
